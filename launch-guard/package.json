@@ -1,0 +1,17 @@
+{
+  "name": "launch-guard",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "GO / NO-GO checks for marketing launches, inside Jira",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/bridge": "^7.5.1",
+    "@forge/react": "^12.6.2",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.2.0"
+  }
+}

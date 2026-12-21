@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northwind Kettles: winter sale</title>
+  <!-- Demo IDs. They do not belong to a real account. -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DEMO12345');
+    gtag('config', 'AW-000000000');
+  </script>
+  <style>body{font:18px/1.6 system-ui,sans-serif;max-width:720px;margin:60px auto;padding:0 20px;color:#222}label{display:block;margin:12px 0 4px}input{font:inherit;padding:10px;width:100%;box-sizing:border-box}button{font:inherit;background:#15803d;color:#fff;border:0;padding:14px 28px;margin-top:16px}</style>
+</head>
+<body>
+  <h1>Winter sale: 20% off every electric kettle</h1>
+  <p>Demo page for Launch Guard. Northwind Kettles is a fictional shop. Boil water in two minutes and save on every order placed before the end of the month. Free delivery on all orders in the city.</p>
+  <form onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Demo only, nothing was sent';">
+    <label for="email">Email</label>
+    <input id="email" type="email" required>
+    <button>Get the discount</button>
+  </form>
+  <p><a href="#privacy">Privacy policy</a></p>
+  <p id="privacy">This demo page does not collect or store any data.</p>
+</body>
+</html>
