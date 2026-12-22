@@ -3,7 +3,15 @@ import { findUrlInAdf } from './url';
 
 const PROPERTY = 'launch-guard-report';
 const TASK_PREFIX = '[Launch Guard]';
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' };
+// The app speaks English, so ask Jira for English names on every site.
+const JSON_HEADERS = {
+  Accept: 'application/json',
+  'Content-Type': 'application/json',
+  'Accept-Language': 'en-US',
+  'X-Force-Accept-Language': 'true',
+};
+// Jira does not translate the status names of linked issues, but the category key is always the same.
+const STAGES = { new: 'To Do', indeterminate: 'In Progress', done: 'Done' };
 
 // Every call runs as the current user, so Jira permissions always apply.
 async function jira(path, options = {}) {
@@ -26,6 +34,7 @@ const toItem = (issue) => ({
   key: issue.key,
   summary: issue.fields?.summary || '',
   status: issue.fields?.status?.name || '',
+  stage: STAGES[issue.fields?.status?.statusCategory?.key] || '',
 });
 
 /** Reads the campaign issue: its link, open blockers and open subtasks. */
@@ -63,8 +72,11 @@ export const saveReport = (issueKey, report) =>
 
 async function taskTypeId(projectKey) {
   const meta = await jira(route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes`);
-  const types = (meta?.issueTypes || meta?.values || []).filter((type) => !type.subtask);
-  const task = types.find((type) => /^task$/i.test(type.name)) || types.find((type) => !/epic/i.test(type.name));
+  // Level 0 is the standard level (task, story, bug). Subtasks are below it, epics above.
+  const types = (meta?.issueTypes || meta?.values || []).filter(
+    (type) => !type.subtask && (type.hierarchyLevel ?? 0) === 0
+  );
+  const task = types.find((type) => /^task$/i.test(type.name)) || types[0];
   if (!task) throw new Error('This project has no issue type that can be used for fix tasks.');
   return task.id;
 }

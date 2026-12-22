@@ -81,7 +81,7 @@ const Report = ({ report }) => {
             <Inline key={issue.key} space="space.100" alignBlock="center">
               <Link href={`/browse/${issue.key}`}>{issue.key}</Link>
               <Text>{issue.summary}</Text>
-              <Lozenge>{issue.status}</Lozenge>
+              <Lozenge>{issue.stage || issue.status}</Lozenge>
             </Inline>
           ))}
         </Stack>
@@ -154,9 +154,10 @@ const App = () => {
     <Stack space="space.200">
       <Stack space="space.050">
         <Label labelFor="landing-url">Landing page URL</Label>
+        {/* Not a controlled field: its value travels to Jira and back, which drops letters when typing fast. */}
         <Textfield
           id="landing-url"
-          value={url}
+          defaultValue={url}
           placeholder="https://example.com/offer?utm_source=google"
           onChange={(event) => setUrl(event.target.value)}
         />
