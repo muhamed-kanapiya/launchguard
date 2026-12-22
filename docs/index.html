@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Guard: GO or NO-GO for marketing launches in Jira</title>
+<meta name="description" content="A Jira app that checks your landing page before the ads go live, answers GO or NO-GO, and turns every problem into a task.">
+<meta property="og:title" content="Launch Guard: GO or NO-GO for marketing launches">
+<meta property="og:description" content="Checks your landing page before the ads go live. Inside Jira.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://muhamed-kanapiya.github.io/launchguard/logo.png">
+<link rel="icon" href="logo.png">
+<style>
+@font-face{font-family:Overpass;src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--asphalt:#1f2632;--grey:#566072;--line:#d5dbe3;--road:#eef1f5;--red:#c4122f;--green:#00693b;--amber:#8a5200}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:400 18px/1.55 Overpass,system-ui,sans-serif;color:var(--asphalt);background:#fff}
+a{color:inherit}
+:focus-visible{outline:3px solid #1b63c6;outline-offset:3px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+h1,h2,h3,p{margin:0}
+h1{font-weight:850;font-size:clamp(40px,6.4vw,80px);line-height:1.02;letter-spacing:-.025em;max-width:17ch;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(29px,3.6vw,44px);line-height:1.1;letter-spacing:-.018em;max-width:26ch;text-wrap:balance}
+h3{font-weight:750;font-size:22px;line-height:1.25}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:22px}
+.brand{white-space:nowrap;font-weight:850;font-size:22px;letter-spacing:-.01em;text-decoration:none;display:flex;gap:10px;align-items:center}
+.brand svg{width:34px;height:22px}
+nav{display:flex;gap:24px;font-size:17px}
+nav a{text-underline-offset:4px;text-decoration-color:var(--line)}
+nav a:hover{text-decoration-color:currentColor}
+.hero{padding-block:clamp(36px,6vw,76px) 40px}
+.hero p{font-size:clamp(19px,2vw,23px);line-height:1.45;max-width:54ch;margin-top:24px;color:var(--grey)}
+.actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:4px 24px 0;border:2px solid var(--asphalt);border-radius:6px;font:700 18px/1 Overpass,system-ui,sans-serif;text-decoration:none;background:#fff;color:var(--asphalt);cursor:pointer}
+.btn.main{background:var(--asphalt);color:#fff}
+.btn:hover{box-shadow:0 0 0 3px var(--line)}
+[hidden]{display:none!important}
+
+/* The gate: the one loud thing on the page */
+.gate{background:var(--road);overflow:hidden;padding-block:34px 64px}
+.switch{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.switch p{font-weight:700}
+.seg{display:flex;border:2px solid var(--asphalt);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{appearance:none;border:0;background:none;font:700 17px/1 Overpass,system-ui,sans-serif;color:inherit;padding:15px 18px 11px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--asphalt);color:#fff}
+.seg button:focus-visible{outline-offset:-5px}
+.lane{position:relative;height:clamp(180px,24vw,290px);margin-top:12px}
+.verdict{position:absolute;left:0;top:50%;transform:translateY(-58%);font-weight:900;font-size:clamp(76px,17vw,208px);line-height:1;letter-spacing:-.045em;color:var(--red);transition:color .25s .15s}
+.post{position:absolute;right:0;bottom:0;width:clamp(30px,4vw,48px);height:clamp(84px,11vw,132px);background:var(--asphalt);border-radius:6px 6px 0 0}
+.arm{position:absolute;right:clamp(8px,1.2vw,16px);bottom:clamp(50px,7vw,86px);width:min(1500px,128vw);height:clamp(18px,2.4vw,30px);border-radius:4px;transform-origin:calc(100% - 10px) 50%;background:repeating-linear-gradient(115deg,var(--red) 0 58px,#fff 58px 116px);box-shadow:inset 0 0 0 2px var(--asphalt);transition:transform .9s cubic-bezier(.6,0,.2,1)}
+.go .verdict{color:var(--green)}
+.go .arm{transform:rotate(68deg)}
+.ground{height:4px;background:var(--asphalt)}
+.panel{background:#fff;border:2px solid var(--asphalt);border-top:0;padding:26px clamp(18px,3vw,34px) 14px}
+.panel>p{font-weight:700;font-size:20px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:118px minmax(170px,1fr) 2fr;gap:4px 20px;padding:11px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.4}
+.row b{font-weight:700}
+.row span:last-child{color:var(--grey)}
+.tag{font-weight:750}
+.t-critical{color:var(--red)}.t-warning{color:var(--amber)}.t-passed{color:var(--green)}
+
+section{padding-block:clamp(60px,8vw,104px)}
+.steps{list-style:none;counter-reset:s;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.steps li{counter-increment:s;border-top:4px solid var(--asphalt);padding-top:18px}
+.steps h3::before{content:counter(s) ". "}
+.steps p{margin-top:8px;color:var(--grey)}
+.video{margin-top:36px;aspect-ratio:16/9;width:100%;border:2px solid var(--asphalt);background:var(--asphalt)}
+.video iframe{width:100%;height:100%;border:0;display:block}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,6vw,80px);margin-top:40px}
+.checks ul{list-style:none;margin:14px 0 0;padding:0}
+.checks li{padding:11px 0 9px;border-top:1px solid var(--line)}
+.lead{margin-top:18px;max-width:62ch;color:var(--grey)}
+.road{background:var(--road)}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);align-items:center}
+.chat{display:grid;gap:14px}
+.msg{padding:18px 22px 14px;border-radius:14px;max-width:92%}
+.me{background:var(--asphalt);color:#fff;justify-self:end;border-bottom-right-radius:2px}
+.bot{background:#fff;border:2px solid var(--asphalt);border-bottom-left-radius:2px}
+.bot b{color:var(--green);font-weight:850;font-size:24px;display:block}
+/* Closing panel borrows the look of a motorway sign */
+.sign{background:var(--green);color:#fff;border-radius:18px;padding:clamp(30px,5vw,60px);box-shadow:inset 0 0 0 7px var(--green),inset 0 0 0 11px #fff}
+.sign p{margin-top:14px;font-size:20px;max-width:52ch}
+.sign .btn{border-color:#fff}
+.sign .btn.main{background:#fff;color:var(--green)}
+.sign .btn:not(.main){background:transparent;color:#fff}
+.sign .btn:hover{box-shadow:0 0 0 3px #ffffff66}
+.sign :focus-visible{outline-color:#fff}
+footer{padding-block:0 48px;color:var(--grey);font-size:16px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+@media(max-width:760px){
+ .steps,.checks,.ask{grid-template-columns:1fr}
+ .row{grid-template-columns:1fr;gap:0;padding:13px 0}
+ nav{gap:16px}
+ nav a:first-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 34 22" aria-hidden="true"><path d="M27 8h6v14h-6z" fill="#1f2632"/><path d="M0 6h30v7H0z" fill="#fff" stroke="#1f2632" stroke-width="1.5"/><path d="M3 6h6l-3 7H1zM15 6h6l-3 7h-6z" fill="#c4122f"/></svg>
+    Launch Guard
+  </a>
+  <nav><a href="#how">How it works</a><a href="https://github.com/muhamed-kanapiya/launchguard">GitHub</a></nav>
+</header>
+
+<main>
+  <div class="hero wrap">
+    <h1>Stop paying for ads that lead to a broken page</h1>
+    <p>Launch Guard is a Jira app for marketing teams. It checks the landing page before the ads go live, tells you GO or NO-GO, and turns every problem into a task.</p>
+    <div class="actions">
+      <a class="btn main" data-install hidden>Install in Jira</a>
+      <a class="btn" href="#video" data-watch hidden>Watch the demo</a>
+      <a class="btn" href="#gate">Try the gate</a>
+    </div>
+  </div>
+
+  <div class="gate" id="gate">
+    <div class="wrap">
+      <div class="switch">
+        <p id="seg-label">Check the same page:</p>
+        <div class="seg" role="group" aria-labelledby="seg-label">
+          <button type="button" data-state="bad" aria-pressed="true">Before fixes</button>
+          <button type="button" data-state="good" aria-pressed="false">After fixes</button>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="verdict" id="verdict" aria-live="polite">NO-GO</div>
+        <div class="post"></div>
+        <div class="arm" aria-hidden="true"></div>
+      </div>
+      <div class="ground"></div>
+      <div class="panel">
+        <p id="summary"></p>
+        <div id="rows"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>Developers have checks before a release. Now campaigns do too.</h2>
+      <ol class="steps">
+        <li><h3>Check</h3><p>Open the campaign issue in Jira, enter the landing page and press Check launch. The app opens the live page and looks for problems.</p></li>
+        <li><h3>Fix</h3><p>One click creates a task for each problem, with the fix written inside. Every task is linked as a blocker of the campaign.</p></li>
+        <li><h3>Launch</h3><p>Close the tasks and check again. You get GO only when the page is ready and nothing in Jira blocks it.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="video" class="road" hidden>
+    <div class="wrap">
+      <h2>From NO-GO to GO in two minutes</h2>
+      <div class="video"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What it looks at</h2>
+      <p class="lead">Tracking code hidden inside a comment does not count as installed. When a page is drawn by JavaScript and something cannot be verified, you see “Check by hand”, never a false pass.</p>
+      <div class="checks">
+        <div><h3 class="t-critical">Stops the launch</h3><ul>
+          <li>The page opens over a secure connection</li>
+          <li>Redirects keep click IDs and UTM tags</li>
+          <li>Google Analytics 4 or Tag Manager is installed</li>
+          <li>Visitors have a form or a contact link</li>
+          <li>The page is set up for phones</li>
+          <li>No placeholder text is left</li>
+          <li>No open blockers or subtasks in Jira</li></ul></div>
+        <div><h3 class="t-warning">Worth fixing</h3><ul>
+          <li>An ad platform pixel is installed</li>
+          <li>The campaign link has UTM tags</li>
+          <li>There is a clear headline</li>
+          <li>A privacy policy is linked</li>
+          <li>The server answers within 3 seconds</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="road">
+    <div class="wrap ask">
+      <div>
+        <h2>Or just ask in Rovo</h2>
+        <p class="lead">The Launch Guard agent runs the same checks on the live page. The verdict comes from code, not from the model’s opinion. The same tools are available to other agents through the Atlassian MCP module.</p>
+      </div>
+      <div class="chat">
+        <div class="msg me">Is MKT-1 ready to launch?</div>
+        <div class="msg bot"><b>GO</b>Every check passed. MKT-1 is ready to launch.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sign">
+        <h2>Check your next campaign before it spends a dollar</h2>
+        <p>Works with Jira Cloud. No setup and no extra account. The app runs with your own Jira permissions.</p>
+        <div class="actions">
+          <a class="btn main" data-install hidden>Install in Jira</a>
+          <a class="btn" href="https://github.com/muhamed-kanapiya/launchguard">View the code on GitHub</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <span>Built on Atlassian Forge for Codegeist 2026 by <a href="https://kanapiya.tech">Kanapiya.tech</a></span>
+  <span><a href="privacy.html">Privacy policy</a></span>
+</div></footer>
+
+<script>
+// Fill these two in. While a value is empty, its buttons stay hidden.
+const INSTALL_URL = '';
+const YOUTUBE_ID = ''; // the part after watch?v=
+
+const RESULTS = {
+  "bad": {
+    "verdict": "NO-GO",
+    "summary": "4 critical problems, 4 warnings.",
+    "rows": [
+      [
+        "Critical",
+        "Analytics installed",
+        "No Google Analytics 4 or Tag Manager code found."
+      ],
+      [
+        "Critical",
+        "Visitors can convert",
+        "No form, phone, email or messenger link found."
+      ],
+      [
+        "Critical",
+        "Mobile layout enabled",
+        "The viewport meta tag is missing, so phones show a tiny desktop page."
+      ],
+      [
+        "Critical",
+        "No placeholder text",
+        "Found Lorem ipsum on the page."
+      ],
+      [
+        "Warning",
+        "Ad pixel installed",
+        "No ad platform pixel found."
+      ],
+      [
+        "Warning",
+        "Clear headline",
+        "No H1 headline found."
+      ],
+      [
+        "Warning",
+        "Privacy policy linked",
+        "No privacy policy link found."
+      ],
+      [
+        "Warning",
+        "UTM tags on the campaign link",
+        "Missing: utm_source, utm_medium, utm_campaign."
+      ]
+    ]
+  },
+  "good": {
+    "verdict": "GO",
+    "summary": "Every check passed.",
+    "rows": [
+      [
+        "Passed",
+        "Ad click tracking survives redirects",
+        "The link opens the page directly, with no redirect."
+      ],
+      [
+        "Passed",
+        "Analytics installed",
+        "Found Google Analytics 4."
+      ],
+      [
+        "Passed",
+        "Ad pixel installed",
+        "Found Google Ads."
+      ],
+      [
+        "Passed",
+        "Visitors can convert",
+        "Found a form."
+      ],
+      [
+        "Passed",
+        "Mobile layout enabled",
+        "The viewport meta tag is set."
+      ],
+      [
+        "Passed",
+        "No placeholder text",
+        "No placeholder text found."
+      ],
+      [
+        "Passed",
+        "Clear headline",
+        "H1: \"Winter sale: 20% off every electric kettle\""
+      ],
+      [
+        "Passed",
+        "Privacy policy linked",
+        "The page mentions a privacy policy."
+      ]
+    ]
+  }
+};
+
+for (const link of document.querySelectorAll('[data-install]')) {
+  if (INSTALL_URL) { link.href = INSTALL_URL; link.hidden = false; }
+}
+if (YOUTUBE_ID) {
+  document.getElementById('video').hidden = false;
+  document.querySelector('[data-watch]').hidden = false;
+  const frame = document.createElement('iframe');
+  frame.src = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}`;
+  frame.title = 'Launch Guard demo video';
+  frame.allow = 'fullscreen; encrypted-media; picture-in-picture';
+  frame.allowFullscreen = true;
+  document.querySelector('.video').append(frame);
+}
+
+const gate = document.getElementById('gate');
+function show(state) {
+  const result = RESULTS[state];
+  gate.classList.toggle('go', result.verdict === 'GO');
+  document.getElementById('verdict').textContent = result.verdict;
+  document.getElementById('summary').textContent = result.summary;
+  document.getElementById('rows').replaceChildren(...result.rows.map(([label, title, detail]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const tag = document.createElement('span');
+    tag.className = `tag t-${label.toLowerCase()}`;
+    tag.textContent = label;
+    const name = document.createElement('b');
+    name.textContent = title;
+    const found = document.createElement('span');
+    found.textContent = detail;
+    row.append(tag, name, found);
+    return row;
+  }));
+  for (const button of gate.querySelectorAll('.seg button')) {
+    button.setAttribute('aria-pressed', button.dataset.state === state);
+  }
+}
+gate.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-state]');
+  if (button) show(button.dataset.state);
+});
+show('bad');
+</script>
+</body>
+</html>
