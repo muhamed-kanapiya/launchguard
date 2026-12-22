@@ -1,2 +1,29 @@
-*.zip
+# Dependencies
 node_modules/
+# The project lockfile lives in launch-guard/
+/package-lock.json
+
+# Video and drafts
+*.mp4
+*.mov
+*.webm
+*.srt
+/video/
+/*.png
+/*.jpg
+
+# Archives
+*.zip
+
+# Secrets, logs, local tools
+.env
+.env.*
+*.log
+.forge/
+.idea/
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini

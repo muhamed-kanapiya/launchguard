@@ -8,7 +8,7 @@
 <meta property="og:title" content="Launch Guard: GO or NO-GO for marketing launches">
 <meta property="og:description" content="Checks your landing page before the ads go live. Inside Jira.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://muhamed-kanapiya.github.io/launchguard/logo.png">
+<meta property="og:image" content="https://muhamed-kanapiya.github.io/launchguard/cover.jpg">
 <link rel="icon" href="logo.png">
 <style>
 @font-face{font-family:Overpass;src:url(fonts/overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -65,8 +65,18 @@ section{padding-block:clamp(60px,8vw,104px)}
 .steps li{counter-increment:s;border-top:4px solid var(--asphalt);padding-top:18px}
 .steps h3::before{content:counter(s) ". "}
 .steps p{margin-top:8px;color:var(--grey)}
-.video{margin-top:36px;aspect-ratio:16/9;width:100%;border:2px solid var(--asphalt);background:var(--asphalt)}
-.video iframe{width:100%;height:100%;border:0;display:block}
+.poster{position:relative;display:block;margin-top:36px;border:2px solid var(--asphalt);background:#fff}
+.poster img{display:block;width:100%;height:auto}
+.play{position:absolute;left:50%;top:50%;width:clamp(72px,10vw,116px);aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;background:var(--asphalt);color:#fff;box-shadow:0 0 0 6px #ffffffd9}
+.play svg{width:52%;margin-left:6%}
+.poster:hover .play{background:var(--green)}
+.player{width:min(1200px,100vw - 32px,(100vh - 130px)*16/9);max-width:none;max-height:none;padding:0;border:0;background:transparent;overflow:visible}
+.player::backdrop{background:#1f2632e6}
+.player button{display:flex;align-items:center;min-height:44px;margin:0 0 10px auto;padding:3px 18px 0;border:2px solid #fff;border-radius:6px;background:transparent;color:#fff;font:700 17px/1 Overpass,system-ui,sans-serif;cursor:pointer}
+.player button:hover{background:#fff;color:var(--asphalt)}
+.player :focus-visible{outline-color:#fff}
+.frame{aspect-ratio:16/9;background:#000}
+.frame iframe{display:block;width:100%;height:100%;border:0}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,6vw,80px);margin-top:40px}
 .checks ul{list-style:none;margin:14px 0 0;padding:0}
 .checks li{padding:11px 0 9px;border-top:1px solid var(--line)}
@@ -111,8 +121,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <h1>Stop paying for ads that lead to a broken page</h1>
     <p>Launch Guard is a Jira app for marketing teams. It checks the landing page before the ads go live, tells you GO or NO-GO, and turns every problem into a task.</p>
     <div class="actions">
-      <a class="btn main" data-install hidden>Install in Jira</a>
-      <a class="btn" href="#video" data-watch hidden>Watch the demo</a>
+      <a class="btn main" href="https://developer.atlassian.com/console/install/bd4db0d9-6f0a-40a8-979c-1a4f68f00db0?signature=AYABeHAVbA%2FR7yM8jCuKk%2Bab9vAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKPfYy9yHvh8uhPtQWG%2FrBT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJUkco0NqBqZTQEfuGj4jCmxUqPY%2B0l3iHr2uDKIQXUaEhW8CiyhCvWIuENAxd2hhe3aeM5ZKVaQO6kNXPj4KJUPQs%3D&amp;product=jira">Install in Jira</a>
+      <a class="btn" href="https://youtu.be/Qg91CVbj9j8" data-play>Watch the demo</a>
       <a class="btn" href="#gate">Try the gate</a>
     </div>
   </div>
@@ -150,10 +160,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     </div>
   </section>
 
-  <section id="video" class="road" hidden>
+  <section id="video" class="road">
     <div class="wrap">
-      <h2>From NO-GO to GO in two minutes</h2>
-      <div class="video"></div>
+      <h2>From NO-GO to GO in 95 seconds</h2>
+      <a class="poster" href="https://youtu.be/Qg91CVbj9j8" data-play aria-label="Play the Launch Guard demo video">
+        <img src="cover.jpg" width="1280" height="720" alt="Launch Guard: GO or NO-GO for marketing launches in Jira" loading="lazy">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z" fill="currentColor"/></svg></span>
+      </a>
     </div>
   </section>
 
@@ -199,7 +212,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <h2>Check your next campaign before it spends a dollar</h2>
         <p>Works with Jira Cloud. No setup and no extra account. The app runs with your own Jira permissions.</p>
         <div class="actions">
-          <a class="btn main" data-install hidden>Install in Jira</a>
+          <a class="btn main" href="https://developer.atlassian.com/console/install/bd4db0d9-6f0a-40a8-979c-1a4f68f00db0?signature=AYABeHAVbA%2FR7yM8jCuKk%2Bab9vAAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB337cKxFRax3w2GJflUU3IwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDE1QzpZzlu%2BZiawB7wIBEIA7RdzUyP5APddVj7tOv72VwWyB7c12diJPPQ6X8AuL6S7qZBeN3wR1AME40SmyD0eVbm%2FlDkDyGk3SalkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHVNWBuT7EU2eSCKvT6OVPrAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMOCwMSHsHaBs%2BNFhxAgEQgDuk7I88jrIvCFdGSSzyE6KtEPskQ89G04BFmLqMAMwNi5CD2CnkfDTTp5KO8JqfqYVwkD053CzjHn6JkgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAVggQ%2BA9EvU6OO6MdH3sZ8QAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw9Gb91Ma7j7eirM%2BwCARCAOwj0DN2LYmtbLjBBJuF%2F0hEOUlcmPtDQXcKu8a148TEXtZren%2F2WzKA6GtI%2FWw7YoqvCLhfrVGoNBP3lAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKPfYy9yHvh8uhPtQWG%2FrBT%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJUkco0NqBqZTQEfuGj4jCmxUqPY%2B0l3iHr2uDKIQXUaEhW8CiyhCvWIuENAxd2hhe3aeM5ZKVaQO6kNXPj4KJUPQs%3D&amp;product=jira">Install in Jira</a>
           <a class="btn" href="https://github.com/muhamed-kanapiya/launchguard">View the code on GitHub</a>
         </div>
       </div>
@@ -212,11 +225,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <span><a href="privacy.html">Privacy policy</a></span>
 </div></footer>
 
-<script>
-// Fill these two in. While a value is empty, its buttons stay hidden.
-const INSTALL_URL = '';
-const YOUTUBE_ID = ''; // the part after watch?v=
+<dialog class="player" aria-label="Launch Guard demo video">
+  <button type="button">Close video</button>
+  <div class="frame"></div>
+</dialog>
 
+<script>
 const RESULTS = {
   "bad": {
     "verdict": "NO-GO",
@@ -312,19 +326,26 @@ const RESULTS = {
   }
 };
 
-for (const link of document.querySelectorAll('[data-install]')) {
-  if (INSTALL_URL) { link.href = INSTALL_URL; link.hidden = false; }
+// The video opens over the page. Without JavaScript the same links lead to YouTube.
+const player = document.querySelector('.player');
+const frameBox = player.querySelector('.frame');
+for (const link of document.querySelectorAll('[data-play]')) {
+  link.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/Qg91CVbj9j8?autoplay=1&rel=0';
+    frame.title = 'Launch Guard demo video';
+    frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    frameBox.replaceChildren(frame);
+    player.showModal();
+  });
 }
-if (YOUTUBE_ID) {
-  document.getElementById('video').hidden = false;
-  document.querySelector('[data-watch]').hidden = false;
-  const frame = document.createElement('iframe');
-  frame.src = `https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}`;
-  frame.title = 'Launch Guard demo video';
-  frame.allow = 'fullscreen; encrypted-media; picture-in-picture';
-  frame.allowFullscreen = true;
-  document.querySelector('.video').append(frame);
-}
+player.querySelector('button').addEventListener('click', () => player.close());
+player.addEventListener('click', (event) => { if (event.target === player) player.close(); });
+player.addEventListener('close', () => frameBox.replaceChildren()); // stops the sound
 
 const gate = document.getElementById('gate');
 function show(state) {
