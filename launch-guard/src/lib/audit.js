@@ -56,9 +56,10 @@ export function parsePage(rawHtml) {
  * @param {number} page.status        HTTP status
  * @param {string} page.html          Response body
  * @param {number} page.elapsedMs     Time to download the HTML
+ * @param {number} page.redirects     Number of redirects followed
  * @param {string|null} page.probe    Name of the query parameter added to test redirects
  */
-export function auditPage({ requestedUrl, finalUrl, status, html, elapsedMs, probe }) {
+export function auditPage({ requestedUrl, finalUrl, status, html, elapsedMs, probe, redirects = 0 }) {
   const checks = [];
   const add = (id, title, severity, state, detail, fix) =>
     checks.push({ id, title, severity, status: state, detail, fix });
@@ -97,7 +98,9 @@ export function auditPage({ requestedUrl, finalUrl, status, html, elapsedMs, pro
       state = lost.length ? FAIL : PASS;
       detail = lost.length
         ? 'A redirect drops URL parameters, so click IDs and UTM tags never reach the page.'
-        : 'Click IDs and UTM tags survive redirects.';
+        : redirects
+          ? `Click IDs and UTM tags survive ${redirects === 1 ? 'the redirect' : `all ${redirects} redirects`}.`
+          : 'The link opens the page directly, with no redirect.';
     }
     add(
       'redirect-params',

@@ -5,6 +5,12 @@ import { normaliseUrl } from './url';
 const PROBE = 'lg_probe';
 const TIMEOUT_MS = 12000;
 const MAX_CHARS = 2000000;
+const MAX_REDIRECTS = 5;
+
+const FAILURES = {
+  timeout: `The page did not answer within ${TIMEOUT_MS / 1000} seconds.`,
+  'too many redirects': `The page redirects more than ${MAX_REDIRECTS} times.`,
+};
 
 function withTimeout(promise) {
   let timer;
@@ -15,15 +21,28 @@ function withTimeout(promise) {
 }
 
 async function download(url) {
-  const target = new URL(url);
+  const start = new URL(url);
   // An extra harmless parameter shows whether redirects keep click IDs and UTM tags.
-  target.searchParams.set(PROBE, '1');
+  start.searchParams.set(PROBE, '1');
+  let current = start.toString();
   const startedAt = Date.now();
-  const response = await fetch(target.toString(), {
-    headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; LaunchGuard/1.0)' },
-  });
-  const html = (await response.text()).slice(0, MAX_CHARS);
-  return { status: response.status, finalUrl: response.url || null, html, elapsedMs: Date.now() - startedAt };
+
+  // Redirects are followed by hand: on Forge, response.url is the address of the
+  // Atlassian outbound proxy, so it cannot tell us where the visitor ends up.
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects += 1) {
+    const response = await fetch(current, {
+      redirect: 'manual',
+      headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; LaunchGuard/1.0)' },
+    });
+    const location = response.status >= 300 && response.status < 400 && response.headers.get('location');
+    if (!location) {
+      const html = (await response.text()).slice(0, MAX_CHARS);
+      return { status: response.status, finalUrl: current, redirects, html, elapsedMs: Date.now() - startedAt };
+    }
+    // Every hop goes through the same public-address check as the first URL.
+    current = normaliseUrl(new URL(location, current).toString());
+  }
+  throw new Error('too many redirects');
 }
 
 /** Downloads a landing page and returns { url, checks }. */
@@ -43,9 +62,7 @@ export async function runPageAudit(input) {
           severity: 'blocker',
           status: 'fail',
           detail:
-            error.message === 'timeout'
-              ? `The page did not answer within ${TIMEOUT_MS / 1000} seconds.`
-              : 'The page could not be opened. Check the address, DNS and SSL certificate.',
+            FAILURES[error.message] || 'The page could not be opened. Check the address, DNS and SSL certificate.',
           fix: 'Make sure the page is published and opens without a login.',
         },
       ],
